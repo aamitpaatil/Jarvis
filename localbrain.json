@@ -1,0 +1,17 @@
+{
+  "what is terraform": {
+    "question": "What is Terraform?",
+    "answer": "Terraform is an infrastructure as code tool.",
+    "saved": "2026-12-12"
+  },
+  "what is github": {
+    "question": "What is Github?",
+    "answer": "GitHub is a website where developers store, share, and work together on computer code. It helps teams track changes and manage software projects easily.",
+    "saved": "2026-12-12"
+  },
+  "what is git lab": {
+    "question": "What is Git Lab?",
+    "answer": "GitLab is another web-based platform similar to GitHub that helps developers store and manage their code. It also includes tools for automating the process of testing and releasing software.",
+    "saved": "2026-12-12"
+  }
+}

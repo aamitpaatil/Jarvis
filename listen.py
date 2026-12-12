@@ -32,7 +32,7 @@ def listen():
         for _ in range(10):          # skip the blank startup audio
             q.get()
         noise = [rms(q.get()) for _ in range(int(0.5 * BPS))]
-        threshold = max(float(np.mean(noise)) * 3, 0.03)
+        threshold = min(max(float(np.median(noise)) * 3, 0.03), 0.06)
         print(f"(noise {np.mean(noise):.4f}, threshold {threshold:.4f}) listening...")
 
         while True:
