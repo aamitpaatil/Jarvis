@@ -8,12 +8,16 @@ SAMPLE_RATE = 16000
 BLOCK = 480                  # 30 ms per block
 BPS = SAMPLE_RATE / BLOCK    # blocks per second
 SILENCE_SECONDS = 1.0        # quiet time that ends a sentence
-MIN_LOUD_BLOCKS = 8          # ignore tiny noises (clicks, taps)
+MIN_LOUD_BLOCKS = 8          # ignore tiny noises
+MAX_SECONDS = 15             # safety stop
+HINT = "Jarvis, GitHub, GitLab, Terraform, Terragrunt, Kubernetes, AWS, Python, Ravana, Ramayana, YouTube, Notepad, Calculator, File Explorer, Steam, Gmail."
 
 model = WhisperModel("base", device="cpu", compute_type="int8")
 
+
 def rms(block):
     return float(np.sqrt(np.mean(block ** 2)))
+
 
 def listen():
     q = queue.Queue()
@@ -26,7 +30,7 @@ def listen():
     speaking = False
     silence_blocks = 0
     loud_blocks = 0
-    MAX_SECONDS = 15
+
     with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype="float32",
                         blocksize=BLOCK, callback=callback):
         for _ in range(10):          # skip the blank startup audio
@@ -47,7 +51,7 @@ def listen():
                     loud_blocks = 1
             else:
                 recorded.append(block)
-                if len(recorded) > MAX_SECONDS * BPS:   # safety stop
+                if len(recorded) > MAX_SECONDS * BPS:
                     break
                 if loud:
                     loud_blocks += 1
@@ -61,9 +65,10 @@ def listen():
         return ""
 
     audio = np.concatenate(recorded)
-    segments, info = model.transcribe(audio, language="en",
-                                      beam_size=1, vad_filter=True)
+    segments, info = model.transcribe(audio, language="en", beam_size=1,
+                                      vad_filter=True, initial_prompt=HINT)
     return " ".join(seg.text for seg in segments).strip()
+
 
 if __name__ == "__main__":
     while True:
